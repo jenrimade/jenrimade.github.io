@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta de Mensajes - Juego de Fiesta</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #2C3E50;
+            --light: #ECF0F1;
+            --success: #2ECC71;
+            --warning: #F39C12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #34495E 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            color: var(--dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7F8C8D;
+            font-size: 0.95em;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr 250px;
+            }
+        }
+
+        .bottle-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .bottle-wrapper {
+            position: relative;
+            width: 250px;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bottle {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            transition: transform 0.1s ease;
+            transform-origin: center;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .bottle:active {
+            transform: scale(0.95);
+        }
+
+        .bottle.spinning {
+            animation: spinBottle 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: not-allowed;
+        }
+
+        @keyframes spinBottle {
+            0% {
+                transform: rotateZ(0deg) scale(1);
+            }
+            50% {
+                transform: rotateZ(360deg) scale(1.05);
+            }
+            100% {
+                transform: rotateZ(720deg) scale(1);
+            }
+        }
+
+        .players-circle {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            border: 3px dashed var(--secondary);
+            border-radius: 50%;
+            background: radial-gradient(circle, #F0F9FF 0%, #E8F8FF 100%);
+        }
+
+        .player-chip {
+            position: absolute;
+            width: 70px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            cursor: default;
+            padding: 5px;
+            word-break: break-word;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            transition: all 0.3s ease;
+        }
+
+        .player-chip.selected {
+            background: var(--accent);
+            color: var(--dark);
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(255, 230, 109, 0.8);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #3db8af;
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--dark);
+        }
+
+        .btn-accent:hover {
+            background: #ffd966;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.85em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .close-btn:hover {
+            color: var(--dark);
+        }
+
+        .modal-title {
+            color: var(--primary);
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modal-options button {
+            width: 100%;
+        }
+
+        .modal-content-text {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light);
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #7F8C8D;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: none;
+            font-size: 0.95em;
+        }
+
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .list-container {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .list-item {
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .list-item-text {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 15px;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .config-option {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-label {
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .credit {
+            text-align: center;
+            font-size: 0.8em;
+            color: #BDC3C7;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--light);
+        }
+
+        .bottle-style-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .bottle-option {
+            width: 80px;
+            height: 80px;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            transition: all 0.3s ease;
+            background: var(--light);
+        }
+
+        .bottle-option:hover {
+            transform: scale(1.1);
+        }
+
+        .bottle-option.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+
+            .bottle-wrapper {
+                width: 200px;
+                height: 280px;
+            }
+
+            .bottle {
+                font-size: 60px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .modal-title {
+                font-size: 1.4em;
+            }
+
+            .player-chip {
+                width: 60px;
+                height: 35px;
+                font-size: 0.7em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Ruleta de Mensajes</h1>
+            <p>¡Juega Verdad, Reto o Tomar con tus amigos!</p>
+        </div>
+
+        <div class="game-area">
+            <div class="bottle-container">
+                <div class="players-circle" id="playersCircle">
+                    <div class="bottle-wrapper">
+                        <div class="bottle" id="bottle" onclick="spinBottle()" title="Haz clic para girar">🍺</div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="btn-primary" id="spinBtn" onclick="spinBottle()">🎡 GIRAR (o toca la botella)</button>
+                    <button class="btn-secondary btn-small" id="managePlayers" onclick="openPlayersModal()">👥 Jugadores</button>
+                    <button class="btn-accent btn-small" onclick="openSettingsModal()">⚙️ Configuración</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div style="background: var(--light); padding: 15px; border-radius: 10px;">
+                    <strong>Jugadores:</strong>
+                    <div id="playersList" style="margin-top: 10px; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+                <div style="background: var(--light); padding: 15px; border-radius: 10px; text-align: center;">
+                    <strong id="turnInfo">Listos para jugar</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GESTIÓN DE JUGADORES -->
+    <div id="playersModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closePlayersModal()">&times;</button>
+            <div class="modal-title">👥 Gestión de Jugadores</div>
+
+            <div class="input-group">
+                <input type="text" id="playerNameInput" placeholder="Nombre del jugador" maxlength="15">
+                <button class="btn-primary" onclick="addPlayer()">Añadir</button>
+            </div>
+
+            <div class="list-container">
+                <div id="playersList2"></div>
+            </div>
+
+            <button class="btn-secondary" style="width: 100%;" onclick="closePlayersModal()">Hecho</button>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIGURACIÓN -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content" style="max-height: 90vh; overflow-y: auto;">
+            <button class="close-btn" onclick="closeSettingsModal()">&times;</button>
+            <div class="modal-title">⚙️ Configuración</div>
+
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('bottle')">Botella</button>
+                <button class="tab-button" onclick="switchTab('truths')">Verdades</button>
+                <button class="tab-button" onclick="switchTab('dares')">Retos</button>
+                <button class="tab-button" onclick="switchTab('game')">Juego</button>
+            </div>
+
+            <!-- TAB: BOTELLA -->
+            <div id="bottle-tab" class="tab-content active">
+                <p style="margin-bottom: 15px;">Elige el estilo de la botella:</p>
+                <div class="bottle-style-preview">
+                    <div class="bottle-option selected" data-bottle="🍺" onclick="selectBottleStyle('🍺', this)">🍺</div>
+                    <div class="bottle-option" data-bottle="🍻" onclick="selectBottleStyle('🍻', this)">🍻</div>
+                    <div class="bottle-option" data-bottle="🥃" onclick="selectBottleStyle('🥃', this)">🥃</div>
+                    <div class="bottle-option" data-bottle="🍾" onclick="selectBottleStyle('🍾', this)">🍾</div>
+                    <div class="bottle-option" data-bottle="🍷" onclick="selectBottleStyle('🍷', this)">🍷</div>
+                    <div class="bottle-option" data-bottle="🥂" onclick="selectBottleStyle('🥂', this)">🥂</div>
+                </div>
+            </div>
+
+            <!-- TAB: VERDADES -->
+            <div id="truths-tab" class="tab-content">
+                <div style="margin-bottom: 15px;">
+                    <strong>Verdades por nivel:</strong>
+                    <div id="truthsLevelStats" style="font-size: 0.9em; color: #7F8C8D; margin-top: 10px;"></div>
+                </div>
+
+                <div class="tabs" style="border-bottom: 1px solid var(--light); margin-top: 10px;">
+                    <button class="tab-button active" onclick="switchLevelTab('truth', 'familiar')">Familiar</button>
+                    <button class="tab-button" onclick="switchLevelTab('truth', 'fiesta')">Fiesta</button>
+                    <button class="tab-button" onclick="switchLevelTab('truth', 'caliente')">+18</button>
+                </div>
+
+                <div id="truth-familiar-level" class="level-content active">
+                    <div class="input-group">
+                        <input type="text" id="truthInput-familiar" placeholder="Escribe una verdad familiar..." maxlength="100">
+                        <button class="btn-primary" onclick="addTruthToLevel('familiar')">Añadir</button>
+                    </div>
+                    <div class="list-container" id="truthsList-familiar"></div>
+                </div>
+                <div id="truth-fiesta-level" class="level-content">
+                    <div class="input-group">
+                        <input type="text" id="truthInput-fiesta" placeholder="Escribe una verdad atrevida..." maxlength="100">
+                        <button class="btn-primary" onclick="addTruthToLevel('fiesta')">Añadir</button>
+                    </div>
+                    <div class="list-container" id="truthsList-fiesta"></div>
+                </div>
+                <div id="truth-caliente-level" class="level-content">
+                    <div class="input-group">
+                        <input type="text" id="truthInput-caliente" placeholder="Escribe una verdad +18..." maxlength="100">
+                        <button class="btn-primary" onclick="addTruthToLevel('caliente')">Añadir</button>
+                    </div>
+                    <div class="list-container" id="truthsList-caliente"></div>
+                </div>
+            </div>
+
+            <!-- TAB: RETOS -->
+            <div id="dares-tab" class="tab-content">
+                <div style="margin-bottom: 15px;">
+                    <strong>Retos por nivel:</strong>
+                    <div id="daresLevelStats" style="font-size: 0.9em; color: #7F8C8D; margin-top: 10px;"></div>
+                </div>
+
+                <div class="tabs" style="border-bottom: 1px solid var(--light); margin-top: 10px;">
+                    <button class="tab-button active" onclick="switchLevelTab('dare', 'familiar')">Familiar</button>
+                    <button class="tab-button" onclick="switchLevelTab('dare', 'fiesta')">Fiesta</button>
+                    <button class="tab-button" onclick="switchLevelTab('dare', 'caliente')">+18</button>
+                </div>
+
+                <div id="dare-familiar-level" class="level-content active">
+                    <div class="input-group">
+                        <input type="text" id="dareInput-familiar" placeholder="Escribe un reto familiar..." maxlength="100">
+                        <button class="btn-primary" onclick="addDareToLevel('familiar')">Añadir</button>
+                    </div>
+                    <div class="list-container" id="daresList-familiar"></div>
+                </div>
+                <div id="dare-fiesta-level" class="level-content">
+                    <div class="input-group">
+                        <input type="text" id="dareInput-fiesta" placeholder="Escribe un reto atrevido..." maxlength="100">
+                        <button class="btn-primary" onclick="addDareToLevel('fiesta')">Añadir</button>
+                    </div>
+                    <div class="list-container" id="daresList-fiesta"></div>
+                </div>
+                <div id="dare-caliente-level" class="level-content">
+                    <div class="input-group">
+                        <input type="text" id="dareInput-caliente" placeholder="Escribe un reto +18..." maxlength="100">
+                        <button class="btn-primary" onclick="addDareToLevel('caliente')">Añadir</button>
+                    </div>
+                    <div class="list-container" id="daresList-caliente"></div>
+                </div>
+            </div>
+
+            <!-- TAB: JUEGO -->
+            <div id="game-tab" class="tab-content">
+                <div style="margin-bottom: 20px;">
+                    <strong style="display: block; margin-bottom: 10px;">Niveles habilitados:</strong>
+                    <div class="config-option" style="background: transparent; padding: 0;">
+                        <span class="config-label">Familiar (Todos):</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="levelFamiliar" checked onchange="toggleLevel('familiar')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="config-option" style="background: transparent; padding: 0;">
+                        <span class="config-label">Fiesta (Atrevido):</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="levelFiesta" checked onchange="toggleLevel('fiesta')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="config-option" style="background: transparent; padding: 0;">
+                        <span class="config-label">+18 (Picante):</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="levelCaliente" onchange="toggleLevel('caliente')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <hr style="border: none; border-top: 1px solid var(--light); margin: 20px 0;">
+
+                <div class="config-option">
+                    <span class="config-label">Número de tragos:</span>
+                    <input type="number" id="drinkAmount" min="1" max="10" value="1" style="width: 70px;">
+                </div>
+
+                <div class="config-option">
+                    <span class="config-label">Sonidos:</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-option">
+                    <span class="config-label">Vibración:</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="vibrationToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="credit">Creado por Jenry Perú 🇵🇪</div>
+        </div>
+    </div>
+
+    <!-- MODAL: RESULTADO DEL GIRO -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="resultTitle"></div>
+            <div id="resultContent"></div>
+            <div class="modal-options" id="resultOptions"></div>
+            <button class="btn-secondary" style="width: 100%;" onclick="closeResultModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== VARIABLES GLOBALES ==========
+        let players = JSON.parse(localStorage.getItem('players')) || ['Juan', 'María'];
+        let truthsData = {
+            "familiar": ["¿Cuál es tu mayor miedo?","¿Cuál fue tu peor cita?","¿A quién en esta sala le guardarías un secreto?","¿Cuál es tu película favorita?","¿Qué harías con 1 millón de dólares?","¿Cuál es tu canción favorita?","¿Quién es tu crush actual?","¿Cuál es tu comida favorita?","¿Qué te haría muy feliz ahora mismo?","¿Cuál es tu libro favorito?","¿Qué talento secreto tienes?","¿Cuál es tu lugar favorito para relajarte?","¿Qué es lo que más te molesta de los demás?","¿Cuál es tu sueño más grande?","¿Qué harías diferente en tu vida?","¿Cuál es tu recuerdo más divertido con amigos?","¿Qué persona en esta sala te cae mejor?","¿Cuál es tu serie favorita?","¿Qué tipo de música escuchas cuando estás triste?","¿Cuál fue tu primer beso?","¿Qué es lo más valiente que has hecho?","¿Cuál es tu comida típica peruana favorita?","¿Qué equipo de fútbol apoyas?","¿Cuál es tu viaje más memorable?","¿Qué regla romperías si nadie se enterara?","¿Cuál es tu peor hábito?","¿A quién aquí no conocías hace un año?","¿Cuál es tu animal favorito?","¿Qué presión social te afecta más?","¿Cuál es tu postre favorito?","¿Qué harías si fueras invisible por un día?","¿Cuál es tu deporte favorito?","¿Qué consejo darías a tu yo del pasado?","¿Cuál es el mejor regalo que has recibido?","¿Qué te motiva a levantarte cada mañana?","¿Cuál es tu momento más vergonzoso en la escuela?","¿Qué cambiarías de tu apariencia?","¿Cuál es tu profesor o maestro favorito?","¿Qué cosa pequeña te hace sentir feliz?","¿Cuál es tu color favorito?","¿Qué habilidad te gustaría dominar?","¿Cuál es tu mejor cualidad?","¿Qué video juego te encanta?","¿Cuál es la mentira más grande que has dicho?","¿A qué le tienes miedo en secreto?","¿Cuál es tu día ideal?","¿Qué cosa en la casa es tuya favorita?","¿Cuál es la cosa más cara que has comprado?","¿Qué cosa haces cuando nadie te ve?","¿Cuál es tu pasatiempo favorito?","¿Qué tipo de persona te atrae?","¿Cuál es tu superpoder ideal?","¿Qué cosa nunca confesarías normalmente?","¿Cuál es tu recuerdo favorito de la infancia?","¿Qué haría que cambiaras de carrera?","¿Cuál es tu bebida favorita?","¿Qué consejo nunca seguiste?","¿Cuál es la mejor decisión que has tomado?","¿Qué palabra describes mejor tu personalidad?","¿Cuál es tu mayor logro?","¿Qué cosa tienes miedo de admitir?","¿Cuál es tu ciudad favorita?","¿A qué persona envidias?","¿Cuál es el mejor día que has pasado?","¿Qué elemento de la naturaleza prefieres?","¿Cuál es tu rutina matinal?","¿Qué te hace reír más?","¿Cuál es tu mayor arrepentimiento?","¿Qué carrera no elegiste y por qué?","¿Cuál es tu mayor inseguridad?","¿Qué cosa no volverías a hacer?","¿Cuál es tu película de terror favorita?","¿Qué cosa te hace sentir orgulloso?","¿Cuál es tu mayor debilidad?","¿Qué harías con poderes mágicos?","¿Cuál es la persona más influyente en tu vida?","¿Qué nunca has hecho pero te gustaría?","¿Cuál es tu opinión sobre las redes sociales?","¿Qué cambiarías del mundo?","¿Cuál es tu mayor sueño alcanzable?","¿Qué persona aquí no invitarías a una fiesta?","¿Cuál es tu religión o creencia?","¿Qué cosa oculta en tu teléfono?","¿Cuál es tu mayor fortaleza?","¿Qué harías si ganaras la lotería?","¿Cuál es tu mayor objetivo este año?","¿Qué te hace diferente a los demás?","¿Cuál es tu mayor logro hasta ahora?","¿Qué cosa te quita el sueño?","¿Cuál es tu mayor fantasía?","¿Qué haría que dejaras tus estudios?","¿Cuál es tu comida chatarra favorita?","¿Qué cosa nunca compartirías con nadie?","¿Cuál es tu mayor virtud?","¿Qué persona aquí es tu mejor amigo?"],
+            "fiesta": ["¿Cuál es tu fantasía más loca?","¿Con quién en esta sala harías un road trip?","¿Cuál es tu mayor obsesión?","¿Qué fue lo más atrevido que has hecho?","¿Cuál es tu peor costumbre en la cama?","¿A quién en esta sala besarías?","¿Cuál es tu mayor secreto vergonzoso?","¿Qué cosa te excita más?","¿Cuál es la mayor mentira que has contado?","¿Qué te calienta rápidamente?","¿A quién aquí le mostrarías algo privado?","¿Cuál es tu fantasía con un famoso?","¿Qué parte de tu cuerpo te avergüenza?","¿Cuál es tu peor defecto oculto?","¿Qué suceso de tu vida nunca contarías?","¿Con quién tendrías un romance de una noche?","¿Qué cosa te hace sentir sexy?","¿Cuál es tu mayor culpa?","¿Qué tipo de contenido te gusta en privado?","¿A quién aquí le contarías tus secretos más oscuros?","¿Cuál es tu peor hábito sexual?","¿Qué te atrae físicamente?","¿Cuál es el acto más atrevido que harías?","¿Qué persona aquí te distrae en clase/trabajo?","¿Cuál es tu mayor tabú?","¿Qué cosa nunca dirías en público?","¿A quién aquí celabas?","¿Cuál es tu peor secreto de salud?","¿Qué haría que perdieras el control?","¿Cuál es tu mayor inseguridad corporal?","¿Qué cosa te avergüenza en tu historia?","¿Con quién jugarías si fuera legal?","¿Cuál es tu mayor morbo?","¿Qué nunca confesarías a tu familia?","¿A quién aquí has imaginado de forma... especial?","¿Cuál es tu peor pensamiento intruso?","¿Qué cosa sacrificarías por pasión?","¿Cuál es tu mayor confesión pendiente?","¿Qué cosa en tu casa es para placer personal?","¿A quién aquí seducirías?","¿Cuál es tu peor momento de vergüenza sexual?","¿Qué haría que saltaras todas las reglas?","¿Cuál es tu mayor fantasía con dos personas?","¿Qué cosa tienes miedo de que descubran?","¿A quién aquí no podrías tener como pareja?","¿Cuál es tu peor hábito nocturno?","¿Qué tentación es más fuerte para ti?","¿Cuál es tu mayor obsesión oculta?","¿Qué cosa nunca harías en público?","¿A quién aquí le has mentido gravemente?","¿Cuál es tu peor vicio?","¿Qué persona aquí crees que tiene secretos?","¿Cuál es tu mayor debilidad emocional?","¿Qué cosa destruirías si pudieras?","¿A quién aquí no permitirías cierto contacto?","¿Cuál es tu peor recuerdo con alcohol?","¿Qué haría que volvieras loco?","¿Cuál es tu mayor conspiración creída?","¿Qué cosa nunca repetirías?","¿A quién aquí juzgas más?","¿Cuál es tu peor chisme conocido?","¿Qué persona aquí te molesta secretamente?","¿Cuál es tu mayor orgullo culpable?","¿Qué cosa haría que gritaras?","¿A quién aquí defraudaste?","¿Cuál es tu peor momento de traición?","¿Qué haría que saltaras del sofá?","¿Cuál es tu mayor arrepentimiento de fin de semana?","¿Qué cosa te hace sentir vivo?","¿A quién aquí le guardarías un gran secreto?","¿Cuál es tu peor fobia?","¿Qué persona aquí te daría miedo cruzar en la oscuridad?","¿Cuál es tu mayor vergüenza compartida?","¿Qué cosa nunca olvidarías?","¿A quién aquí podrías traicionar?","¿Cuál es tu peor momento con drogas?","¿Qué haría que olvides todas tus reglas?","¿Cuál es tu mayor fantasía con este grupo?","¿Qué cosa te hace sentir culpable?","¿A quién aquí has sentido celos?","¿Cuál es tu peor momento en una relación?","¿Qué persona aquí crees que miente más?","¿Cuál es tu mayor confesión pendiente a alguien?","¿Qué haría que perdieras tu dignidad?","¿Cuál es tu mayor placer culpable?","¿Qué cosa nunca le contarías a tu pareja?","¿A quién aquí le temes mostrar tu verdadero yo?"],
+            "caliente": ["¿Con quién en esta sala te irías a la cama?","¿Cuál es tu mayor fantasía sexual?","¿Qué posición prefieres?","¿Has engañado a tu pareja?","¿Qué acto sexual te avergüenza?","¿Cuál es tu mayor fetiche?","¿Has pagado por sexo?","¿Cuál es el lugar más atrevido?","¿Qué acto nunca harías?","¿Cuál es tu mayor obsesión sexual?","¿Has visto contenido de adultos hoy?","¿Cuál es tu tipo físico ideal?","¿Has estado con múltiples parejas?","¿Qué te atrae del sexo opuesto?","¿Cuál es tu mayor secreto sexual?","¿Has hecho roleplay?","¿Cuál es tu duración ideal?","¿Qué acto te hace sonrojar?","¿Has tenido fantasía con amigos?","¿Cuál es tu mayor arrepentimiento sexual?","¿Has tenido encuentros casuales?","¿Qué objeto usas para placer?","¿Cuál es tu mayor dolor sexual?","¿Has fingido satisfacción?","¿Qué te hace perder control?","¿Has tenido encuentro en público?","¿Cuál es tu mayor culpa erótica?","¿Qué acto rechazarías?","¿Has grabado algo privado?","¿Cuál es tu mayor tabú sexual?","¿Has sido infiel?","¿Qué te prende instantáneamente?","¿Cuál es tu mayor inseguridad íntima?","¿Has probado drogas durante sexo?","¿Qué acto desearías probar?","¿Has tenido encuentro de grupo?","¿Cuál es tu mayor fantasía oculta?","¿Qué te hace eyacular rápido?","¿Has visto a alguien aquí de forma sexual?","¿Cuál es tu mayor confesión de placer?","¿Has tenido relación con alguien mayor?","¿Qué tipo de juguete prefieres?","¿Cuál es tu mayor secreto erótico?","¿Has tenido sexo en primer encuentro?","¿Qué acto de pareja desearías?","¿Has sido observado?","¿Cuál es tu mayor curiosidad sexual?","¿Qué fantasía jamás dirías en voz alta?","¿Has tenido encuentro en auto?","¿Cuál es tu mayor obsesión corporal?","¿Has experimentado con tu género?","¿Qué acto es tu favorito secreto?","¿Has tenido relación virtual?","¿Cuál es tu mayor arrepentimiento íntimo?","¿Qué fetiche avergonzante tienes?","¿Has visto a alguien aquí desnudo?","¿Cuál es tu mayor confesión corporal?","¿Has tenido encuentro en trabajo?","¿Qué acto requiere confianza?","¿Has fingido orgasmo?","¿Cuál es tu mayor fantasía con ex?","¿Qué te hace llegar al límite?","¿Has sido infiel emocionalmente?","¿Cuál es tu mayor secreto de placer?","¿Has tenido relación durante menstruación?","¿Qué acto de BDSM te atrae?","¿Has grabado contenido de pareja?","¿Cuál es tu mayor tabú de pareja?","¿Qué te hace sentir sucio?","¿Has tenido encuentro en viaje?","¿Cuál es tu mayor inseguridad de performance?","¿Qué acto requiere consumo?","¿Has tenido relación con celebridad en mente?","¿Cuál es tu mayor fantasía tabú?","¿Qué fetiche asusta a otros?","¿Has tenido encuentro risky?","¿Cuál es tu mayor confesión de deseo?","¿Qué te hace sentir vivo en intimidad?","¿Has engañado en fantasía?","¿Cuál es tu mayor placer culpable?","¿Qué acto es tú mayor fantasía?","¿Has tenido relación de grupo?","¿Cuál es tu mayor secreto de atracción?","¿Qué tipo de pareja desearías?","¿Has sido observador en intimidad?","¿Cuál es tu mayor arrepentimiento íntimo?","¿Qué acto nunca confesarías?","¿Has tenido encuentro sorpresa?","¿Cuál es tu mayor placer secreto?"]
+        };
+        let dareData = {
+            "familiar": ["Baila sin música durante 30 segundos","Haz un peinado ridículo con lo que tengas","Canta una canción en voz alta","Imita a un animal durante 1 minuto","Llama a un amigo y dile algo gracioso","Haz 10 flexiones","Come algo amargo o picante","Corre alrededor de la habitación","Haz una cara graciosa durante 30 segundos","Salta en un pie durante 1 minuto","Dibuja a uno de los jugadores con los ojos cerrados","Camina en cuclillas alrededor de la mesa","Canta el himno nacional","Haz una imitación de un personaje famoso","Dile un cumplido sincero a cada persona aquí","Habla con acento diferente durante 2 minutos","Haz un baile tonto","Contesta una pregunta matemática difícil","Recita un poema en voz alta","Haz muecas graciosas en la cámara","Describe tu comida favorita muy dramáticamente","Canta una canción infantil","Intenta tocar tus dedos de los pies","Cuéntale a alguien un chiste","Haz un sonido de animal","Dibuja con los pies","Lee algo en voz de robot","Haz una mezcla de movimientos de baile","Prueba a hablar al revés","Haz una lista de tu top 3 películas","Dibuja un autorretrato","Escribe tu nombre con la mano opuesta","Recita el abecedario rápido","Canta dos versos de tu canción favorita","Haz un origami con papel","Describe tu hobby de forma dramática","Simula que eres un reportero","Haz un chiste malo","Toca algo congelado","Haz sentadillas: 10 veces","Crea una coreografía simple","Cuéntale la trama de una película de forma graciosa","Imita a tu persona favorita","Haz un dibujo de tu próximo viaje ideal","Lee un texto como si fueras de otra era","Siéntate de forma incómoda por 30 segundos","Canta feliz cumpleaños a alguien","Dibuja con los ojos cerrados","Realiza la pose de yoga más difícil que conozcas","Cuenta un chiste de papá","Haz un acróstico con tu nombre","Canta canción infantil en falsete","Describe tu día como película de drama","Haz un baile flamenco","Lee una noticia de forma graciosa","Simula que eres un circo","Canta rancheras","Describe tu comida a un alien","Haz 5 sentadillas seguidas","Canta un rap sobre tu vida","Describe la gravedad a un niño de 5 años","Haz un peinado con spagueti","Canta tipo ópera","Dibuja a tu mascota favorita","Lee las instrucciones de champú dramáticamente","Intenta limpiarte los oídos con los pies","Canta borracho (sin alcohol)","Describe un abrazo a alguien que nunca lo tuvo","Haz el moonwalk mejor posible","Canta como gato","Dibuja una casa con una mano atada","Lee un texto como si fuera una declaración de amor","Haz un baile de 10 segundos","Canta como vaca","Describe el sexo a un biólogo","Haz planchas: 30 segundos","Canta tres canciones de película","Dibuja tu mano con el pie","Lee como si tuvieras un resfriado","Simula que eres un gigante","Canta tipo Freddie Mercury","Describe una silla como si fuera un trofeo","Haz un baile exótico","Canta opereta","Dibuja una ciudad futurista","Lee como príncipe inglés","Haz 20 saltos","Canta cumbia","Describe una vaca como crítico de arte","Haz un baile tradicional peruano","Canta ballada","Dibuja tu vida en 10 años","Lee como villano de cine","Haz abdominales: 15 veces"],
+            "fiesta": ["Besa a la persona más cercana en la mejilla","Baila de forma sensual durante 30 segundos","Haz un massage a alguien por 1 minuto","Quítate un zapato y huélelo","Coquetea con alguien en esta sala","Tómate algo con los ojos cerrados","Deja que alguien te pinte la boca","Baila como si tuvieras curvas","Canta una canción de amor sensualmente","Enseña tu tatuaje o cicatriz más interesante","Deja que alguien tire un trozo de hielo en tu cuello","Baila entre dos personas","Dile a alguien que haría con él/ella","Muéstrale tu foto más sexy en el teléfono","Canta una canción de reggaeton","Toma una pose para foto sexy","Susurra algo en oído de alguien","Baila pegado a alguien","Deja que alguien lave tu boca con hielo","Haz un striptease en slow motion","Canta como si seducieras a alguien","Enseña la parte más atractiva de tu cuerpo","Toma una foto comprometedora contigo","Baila en el regazo de alguien","Dile a alguien lo atractivo que es","Toma un trago de forma seductora","Coquetea con el sexo opuesto por 2 minutos","Baila imitando a stripper","Deja que alguien te toque el brazo","Haz un pole dance imaginario","Canta un verso de reggaeton","Haz contacto visual intenso con alguien","Toma una foto provocadora","Baila mostrando tu cintura","Dile a alguien un halago físico","Toca la rodilla de alguien","Canta como si fueras artista","Haz un baile tribal","Deja que alguien te peine","Toma una postura de modelo","Coquetea por WhatsApp con alguien","Baila como gato","Dile a alguien que le cae bien","Acaricia la cara de alguien","Canta como si enamoraras a alguien","Toma una foto de labios","Baila con las manos en la cintura","Dile a alguien su mejor cualidad","Toca el cabello de alguien","Haz un baile muy cerquita de alguien","Canta como si flirtearas","Toma una foto mostrando hombros","Baila mostrando tus movimientos","Dile a alguien que te intriga","Toca la espalda de alguien","Canta mirando a los ojos","Haz un baile muy sensual","Toma una selfie provocadora","Baila sin usar las manos","Dile a alguien algo que te gustaría saber de él","Toca ligeramente la cara de alguien","Canta como si fuera para seducir","Toma una foto de tu boca","Baila como si fueras modelo","Dile a alguien que harías un viaje juntos","Haz un contacto físico prolongado","Canta mirando solo a una persona","Toma una foto mostrando cuello","Baila moviendo caderas","Dile a alguien que te gustaría tomar algo con él","Toca la mano de alguien sensualmente","Canta como si fuera bolero","Toma una pose tipo revista","Baila rozándote con alguien","Dile a alguien su peor defecto lindo","Toca el brazo de alguien","Haz una coreografía sensual corta","Canta como si enamoraras","Toma una foto de tu perfil","Baila con ojos cerrados","Dile a alguien que te haría sonrojar","Toca ligeramente la cintura de alguien","Canta con voz ronca","Toma una foto mostrando escote","Baila como telenovela","Dile a alguien un secreto pequeño","Haz un abrazo prolongado","Canta sensualmente una balada","Toma una foto de tus labios rojos"],
+            "caliente": ["Besa a alguien en la boca","Quitáte una prenda de ropa","Masajea sensualmente a alguien","Recorre el cuerpo de alguien con hielo","Simula acto sexual con la almohada","Besa el cuello de alguien","Tócate sensualmente frente a otros","Haz un baile burlesque","Lampe el brazo de alguien","Muéstrate sin parte superior","Simula sexo oral a una botella","Besa el oído de alguien","Tócate el pecho sensualmente","Respira sobre el cuello de alguien","Simula penetración con almohada","Besa a alguien por 10 segundos","Acaricia el muslo de alguien","Haz un acto sexual simulado","Lámete los labios sensualmente","Recorre con la boca el cuello","Simula masturbación","Besa las manos de alguien","Acaricia los glúteos de alguien","Haz movimientos pélvicos hacia alguien","Muéstrate sin ropa interior","Besa el vientre de alguien","Tócate la ingle","Recuesta sobre alguien sensualmente","Simula acto con dos personas","Besa adentro del muslo de alguien","Acaricia sensualmente los pechos","Haz sexting visualmente","Muestra tu trasero","Besa detrás del oído a alguien","Tócate la zona íntima sobre ropa","Frotas tu cuerpo contra alguien","Simula dominación","Lámete los dedos sensualmente","Besa toda la cara de alguien","Acaricia sin ropa a alguien","Haz un lap dance","Muestra tu cuerpo completamente","Besa los labios de alguien por 15 segundos","Toca la zona íntima de alguien","Recuesta sensualmente sobre alguien","Simula estar desnudo","Lámete los labios mirando a alguien","Besa el pecho de alguien","Acaricia genitales sobre ropa","Haz una posición sexual","Muestra tu cuerpo mojado","Besa el cuello intensamente","Mete el dedo en boca de alguien","Recorre con boca el cuerpo","Simula acto en grupo","Lámete dedos sugestivamente","Besa los senos de alguien","Desabrocha ropa a alguien","Haz movimiento sexual explícito","Muéstrate sin parte inferior","Besa intensamente a alguien","Toca desnudo a alguien","Recuesta sensualmente dos minutos","Simula sexo con alguien","Haz un acto pornográfico simulado","Besa y lame el cuello","Acaricia zona íntima","Haz un strip tease completo","Muestra genitales","Besa a dos personas al mismo tiempo","Realiza acto sexual","Recuesta desnudo sobre alguien","Simula masturbación visible","Haz un lap dance explícito","Lámete el cuerpo","Besa de forma muy sexual a alguien","Realiza acto oral simulado","Tócate los genitales","Haz movimientos muy explícitos","Muéstrate completamente sin ropa","Besa genitales de alguien","Abraza desnudo a alguien","Realiza pose sexual extrema","Lampe zonas íntimas"]
+        };
+        
+        let usedTruthsSession = { "familiar": new Set(), "fiesta": new Set(), "caliente": new Set() };
+        let usedDaresSession = { "familiar": new Set(), "fiesta": new Set(), "caliente": new Set() };
+        
+        let config = JSON.parse(localStorage.getItem('config')) || {
+            bottleStyle: '🍺',
+            drinkAmount: 1,
+            sound: true,
+            vibration: true,
+            enabledLevels: { "familiar": true, "fiesta": true, "caliente": false }
+        };
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // ========== FUNCIONES DE INICIALIZACIÓN ==========
+        function init() {
+            updateBottleStyle();
+            updatePlayersList();
+            updateGameConfig();
+        }
+
+        // ========== FUNCIONES DE BOTELLA ==========
+        function spinBottle() {
+            if (players.length < 2) {
+                alert('¡Necesitas al menos 2 jugadores para jugar!');
+                return;
+            }
+
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const bottle = document.getElementById('bottle');
+            const playBtn = document.getElementById('spinBtn');
+            playBtn.disabled = true;
+
+            // Sonido de inicio
+            if (config.sound) playSound('spin');
+
+            // Calcular ángulo aleatorio (múltiplo de 360 / número de jugadores)
+            const segmentAngle = 360 / players.length;
+            const spins = Math.floor(Math.random() * 5) + 5;
+            const randomSegment = Math.floor(Math.random() * players.length);
+            const finalAngle = spins * 360 + randomSegment * segmentAngle;
+
+            currentRotation = finalAngle;
+            bottle.classList.remove('spinning');
+            bottle.style.animation = 'none';
+            bottle.style.transform = `rotateZ(${currentRotation}deg)`;
+            
+            setTimeout(() => {
+                bottle.classList.add('spinning');
+                bottle.style.animation = 'spinBottle 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                bottle.style.transform = `rotateZ(${finalAngle}deg)`;
+            }, 10);
+
+            setTimeout(() => {
+                isSpinning = false;
+                playBtn.disabled = false;
+                bottle.classList.remove('spinning');
+                
+                // Sonido de detención
+                if (config.sound) playSound('stop');
+                
+                // Vibración
+                if (config.vibration && navigator.vibrate) {
+                    navigator.vibrate(200);
+                }
+
+                showSelectedPlayer(randomSegment);
+            }, 1500);
+        }
+
+        function showSelectedPlayer(playerIndex) {
+            const selectedPlayer = players[playerIndex];
+            
+            // Marcar jugador seleccionado
+            document.querySelectorAll('.player-chip').forEach(chip => {
+                chip.classList.remove('selected');
+            });
+            document.querySelectorAll('.player-chip')[playerIndex].classList.add('selected');
+
+            // Mostrar modal con opciones
+            const resultTitle = document.getElementById('resultTitle');
+            const resultContent = document.getElementById('resultContent');
+            const resultOptions = document.getElementById('resultOptions');
+
+            resultTitle.textContent = `🎯 ${selectedPlayer}`;
+            resultContent.innerHTML = '<p style="font-size: 1.1em; margin-bottom: 20px;">¿Qué eliges?</p>';
+
+            resultOptions.innerHTML = `
+                <button class="btn-primary" onclick="chooseTruth('${selectedPlayer}')">❓ Verdad</button>
+                <button class="btn-warning" onclick="chooseDare('${selectedPlayer}')" style="background: var(--warning); color: white;">🎯 Reto</button>
+                <button class="btn-accent" onclick="chooseDrink('${selectedPlayer}')" style="background: var(--secondary); color: white;">🍻 Tomar</button>
+            `;
+
+            const resultModal = document.getElementById('resultModal');
+            resultModal.classList.add('show');
+        }
+
+        function chooseTruth(playerName) {
+            const enabledTruths = getEnabledItems('truth');
+            if (enabledTruths.length === 0) {
+                showMessage(`${playerName} - No hay verdades disponibles. ¡Activa algunos niveles!`);
+                return;
+            }
+
+            const truth = getRandomItem('truth');
+            if (config.sound) playSound('reveal');
+
+            showMessage(`<strong>${playerName}</strong><br><br>❓ ${truth}`, true);
+        }
+
+        function chooseDare(playerName) {
+            const enabledDares = getEnabledItems('dare');
+            if (enabledDares.length === 0) {
+                showMessage(`${playerName} - No hay retos disponibles. ¡Activa algunos niveles!`);
+                return;
+            }
+
+            const dare = getRandomItem('dare');
+            if (config.sound) playSound('reveal');
+
+            showMessage(`<strong>${playerName}</strong><br><br>🎯 ${dare}`, true);
+        }
+
+        function getEnabledItems(type) {
+            const items = [];
+            for (const level in config.enabledLevels) {
+                if (config.enabledLevels[level]) {
+                    if (type === 'truth') {
+                        items.push(...truthsData[level]);
+                    } else {
+                        items.push(...dareData[level]);
+                    }
+                }
+            }
+            return items;
+        }
+
+        function getRandomItem(type) {
+            const allItems = getEnabledItems(type);
+            const usedItems = type === 'truth' ? usedTruthsSession : usedDaresSession;
+            const levelKeys = Object.keys(config.enabledLevels).filter(l => config.enabledLevels[l]);
+            
+            for (const level of levelKeys) {
+                const levelItems = type === 'truth' ? truthsData[level] : dareData[level];
+                const levelUsed = usedItems[level];
+                
+                if (levelUsed.size < levelItems.length) {
+                    let item;
+                    do {
+                        const randomIndex = Math.floor(Math.random() * levelItems.length);
+                        item = levelItems[randomIndex];
+                    } while (levelUsed.has(item));
+                    
+                    levelUsed.add(item);
+                    return item;
+                }
+            }
+            
+            // Si se usaron todos, reinicia el contador
+            for (const level of levelKeys) {
+                usedItems[level].clear();
+            }
+            return getRandomItem(type);
+        }
+
+        function chooseDrink(playerName) {
+            const amount = config.drinkAmount;
+            if (config.sound) playSound('reveal');
+            showMessage(`<strong>${playerName}</strong><br><br>🍻 ¡${amount} trago${amount > 1 ? 's' : ''}!`, true);
+        }
+
+        function showMessage(content, isLarge = false) {
+            const resultTitle = document.getElementById('resultTitle');
+            const resultContent = document.getElementById('resultContent');
+            const resultOptions = document.getElementById('resultOptions');
+
+            resultTitle.textContent = '📢 Resultado';
+            resultContent.innerHTML = `<div class="modal-content-text" style="${isLarge ? 'font-size: 1.3em;' : ''}">${content}</div>`;
+            resultOptions.innerHTML = '';
+
+            const resultModal = document.getElementById('resultModal');
+            resultModal.classList.add('show');
+        }
+
+        // ========== FUNCIONES DE JUGADORES ==========
+        function addPlayer() {
+            const input = document.getElementById('playerNameInput');
+            const name = input.value.trim();
+
+            if (!name) {
+                alert('Por favor ingresa un nombre');
+                return;
+            }
+
+            if (players.length >= 12) {
+                alert('Máximo 12 jugadores');
+                return;
+            }
+
+            if (players.includes(name)) {
+                alert('Este jugador ya existe');
+                return;
+            }
+
+            players.push(name);
+            input.value = '';
+            updatePlayersList();
+            updatePlayersList2();
+            saveData();
+            if (config.sound) playSound('add');
+        }
+
+        function removePlayer(name) {
+            if (players.length <= 2) {
+                alert('Necesitas al menos 2 jugadores');
+                return;
+            }
+            players = players.filter(p => p !== name);
+            updatePlayersList();
+            updatePlayersList2();
+            saveData();
+        }
+
+        function editPlayer(oldName) {
+            const newName = prompt('Nuevo nombre:', oldName);
+            if (newName && newName.trim()) {
+                const index = players.indexOf(oldName);
+                players[index] = newName.trim();
+                updatePlayersList();
+                updatePlayersList2();
+                saveData();
+            }
+        }
+
+        function updatePlayersList() {
+            const circle = document.getElementById('playersCircle');
+            const bottleWrapper = circle.querySelector('.bottle-wrapper');
+            
+            // Limpiar jugadores antiguos
+            circle.querySelectorAll('.player-chip').forEach(chip => chip.remove());
+
+            players.forEach((player, index) => {
+                const angle = (360 / players.length) * index;
+                const radius = circle.offsetWidth / 2.4;
+                const x = Math.cos((angle - 90) * Math.PI / 180) * radius;
+                const y = Math.sin((angle - 90) * Math.PI / 180) * radius;
+
+                const chip = document.createElement('div');
+                chip.className = 'player-chip';
+                chip.textContent = player;
+                chip.style.left = `calc(50% + ${x}px - 35px)`;
+                chip.style.top = `calc(50% + ${y}px - 20px)`;
+                circle.insertBefore(chip, bottleWrapper);
+            });
+
+            // Actualizar lista lateral
+            const playersList = document.getElementById('playersList');
+            playersList.innerHTML = players.map(p => `<div>✓ ${p}</div>`).join('');
+        }
+
+        function updatePlayersList2() {
+            const playersList2 = document.getElementById('playersList2');
+            playersList2.innerHTML = players.map(player => `
+                <div class="list-item">
+                    <span class="list-item-text">${player}</span>
+                    <div class="list-item-actions">
+                        <button class="btn-small" onclick="editPlayer('${player}')">✏️</button>
+                        <button class="btn-small" onclick="removePlayer('${player}')">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== FUNCIONES DE VERDADES Y RETOS ==========
+        function addTruthToLevel(level) {
+            const input = document.getElementById(`truthInput-${level}`);
+            const truth = input.value.trim();
+
+            if (!truth) {
+                alert('Por favor ingresa una verdad');
+                return;
+            }
+
+            truthsData[level].push(truth);
+            input.value = '';
+            updateTruthsLevelList(level);
+            updateLevelStats();
+            saveData();
+            if (config.sound) playSound('add');
+        }
+
+        function removeTruthFromLevel(level, index) {
+            truthsData[level].splice(index, 1);
+            updateTruthsLevelList(level);
+            updateLevelStats();
+            saveData();
+        }
+
+        function updateTruthsLevelList(level) {
+            const list = document.getElementById(`truthsList-${level}`);
+            list.innerHTML = truthsData[level].map((truth, index) => `
+                <div class="list-item">
+                    <span class="list-item-text">${truth}</span>
+                    <button class="btn-small" onclick="removeTruthFromLevel('${level}', ${index})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addDareToLevel(level) {
+            const input = document.getElementById(`dareInput-${level}`);
+            const dare = input.value.trim();
+
+            if (!dare) {
+                alert('Por favor ingresa un reto');
+                return;
+            }
+
+            dareData[level].push(dare);
+            input.value = '';
+            updateDaresLevelList(level);
+            updateLevelStats();
+            saveData();
+            if (config.sound) playSound('add');
+        }
+
+        function removeDareFromLevel(level, index) {
+            dareData[level].splice(index, 1);
+            updateDaresLevelList(level);
+            updateLevelStats();
+            saveData();
+        }
+
+        function updateDaresLevelList(level) {
+            const list = document.getElementById(`daresList-${level}`);
+            list.innerHTML = dareData[level].map((dare, index) => `
+                <div class="list-item">
+                    <span class="list-item-text">${dare}</span>
+                    <button class="btn-small" onclick="removeDareFromLevel('${level}', ${index})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function updateLevelStats() {
+            const truthStats = document.getElementById('truthsLevelStats');
+            const dareStats = document.getElementById('daresLevelStats');
+            
+            let truthText = '';
+            let dareText = '';
+            for (const level in truthsData) {
+                truthText += `<div>✓ ${level.charAt(0).toUpperCase() + level.slice(1)}: ${truthsData[level].length}</div>`;
+                dareText += `<div>✓ ${level.charAt(0).toUpperCase() + level.slice(1)}: ${dareData[level].length}</div>`;
+            }
+            truthStats.innerHTML = truthText;
+            dareStats.innerHTML = dareText;
+        }
+
+        function switchLevelTab(type, level) {
+            document.querySelectorAll(`.${type}-${level}-level`).forEach(el => el.classList.remove('active'));
+            document.querySelectorAll(`.level-content`).forEach(el => el.classList.remove('active'));
+            document.getElementById(`${type}-${level}-level`).classList.add('active');
+            
+            event.target.parentElement.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // ========== FUNCIONES DE CONFIGURACIÓN ==========
+        function selectBottleStyle(style, element) {
+            document.querySelectorAll('.bottle-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            config.bottleStyle = style;
+            updateBottleStyle();
+            saveData();
+        }
+
+        function updateBottleStyle() {
+            document.getElementById('bottle').textContent = config.bottleStyle;
+        }
+
+        function toggleLevel(level) {
+            config.enabledLevels[level] = document.getElementById(`level${level.charAt(0).toUpperCase() + level.slice(1)}`).checked;
+            saveData();
+        }
+
+        function updateGameConfig() {
+            document.getElementById('drinkAmount').value = config.drinkAmount;
+            document.getElementById('soundToggle').checked = config.sound;
+            document.getElementById('vibrationToggle').checked = config.vibration;
+            
+            // Actualizar toggles de niveles
+            for (const level in config.enabledLevels) {
+                const checkbox = document.getElementById(`level${level.charAt(0).toUpperCase() + level.slice(1)}`);
+                if (checkbox) checkbox.checked = config.enabledLevels[level];
+            }
+
+            document.getElementById('drinkAmount').addEventListener('change', (e) => {
+                config.drinkAmount = parseInt(e.target.value);
+                saveData();
+            });
+
+            document.getElementById('soundToggle').addEventListener('change', (e) => {
+                config.sound = e.target.checked;
+                saveData();
+            });
+
+            document.getElementById('vibrationToggle').addEventListener('change', (e) => {
+                config.vibration = e.target.checked;
+                saveData();
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tabs').forEach(tabsContainer => {
+                tabsContainer.querySelectorAll('.tab-button').forEach(btn => {
+                    if (btn.parentElement.id !== 'truths-tab' && btn.parentElement.id !== 'dares-tab') {
+                        btn.classList.remove('active');
+                    }
+                });
+            });
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            if (event.target.classList.contains('tab-button') && !event.target.parentElement.classList.contains('tabs')) {
+                event.target.parentElement.parentElement.querySelector('.tabs').querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                event.target.parentElement.parentElement.querySelector('.tabs').querySelector('button').classList.add('active');
+            } else if (event.target.classList.contains('tab-button')) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // ========== FUNCIONES DE MODALES ==========
+        function openPlayersModal() {
+            document.getElementById('playersModal').classList.add('show');
+        }
+
+        function closePlayersModal() {
+            document.getElementById('playersModal').classList.remove('show');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.add('show');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('show');
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').classList.remove('show');
+            document.querySelectorAll('.player-chip').forEach(chip => {
+                chip.classList.remove('selected');
+            });
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            let modal = event.target;
+            if (modal.classList.contains('modal')) {
+                modal.classList.remove('show');
+            }
+        }
+
+        // ========== FUNCIONES DE SONIDO Y VIBRACIÓN ==========
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'spin') {
+                oscillator.frequency.value = 300;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } else if (type === 'stop') {
+                oscillator.frequency.value = 800;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } else if (type === 'reveal' || type === 'add') {
+                oscillator.frequency.value = 600;
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.15);
+            }
+        }
+
+        // ========== GUARDAR Y CARGAR DATOS ==========
+        function saveData() {
+            localStorage.setItem('players', JSON.stringify(players));
+            localStorage.setItem('truthsData', JSON.stringify(truthsData));
+            localStorage.setItem('dareData', JSON.stringify(dareData));
+            localStorage.setItem('config', JSON.stringify(config));
+        }
+
+        function loadData() {
+            const savedTruths = localStorage.getItem('truthsData');
+            const savedDares = localStorage.getItem('dareData');
+            
+            if (savedTruths) truthsData = JSON.parse(savedTruths);
+            if (savedDares) dareData = JSON.parse(savedDares);
+        }
+
+        // ========== INICIALIZAR AL CARGAR ==========
+        window.addEventListener('load', () => {
+            loadData();
+            init();
+            updateTruthsLevelList('familiar');
+            updateTruthsLevelList('fiesta');
+            updateTruthsLevelList('caliente');
+            updateDaresLevelList('familiar');
+            updateDaresLevelList('fiesta');
+            updateDaresLevelList('caliente');
+            updateLevelStats();
+        });
+    </script>
+</body>
+</html>
